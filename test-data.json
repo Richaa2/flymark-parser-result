@@ -1,0 +1,51 @@
+{
+  "MembersCount": 25,
+  "ClubsCount": 8,
+  "CitiesCount": 5,
+  "Judges": [
+    {
+      "Id": 2623683,
+      "FirstName": "Karttunen",
+      "LastName": "Hanna",
+      "City": "Finland",
+      "JudgeLetter": "C"
+    },
+    {
+      "Id": 2623263,
+      "FirstName": "Rybicki",
+      "LastName": "Jakub",
+      "City": "Poland",
+      "JudgeLetter": "D"
+    },
+    {
+      "Id": 2623264,
+      "FirstName": "Batanel",
+      "LastName": "Alexandru",
+      "City": "Romania",
+      "JudgeLetter": "E"
+    }
+  ],
+  "Couples": [
+    {
+      "Number": 101,
+      "Place": "1",
+      "Club": "Dance Club A",
+      "City": "Kyiv",
+      "Dancers": [
+        {
+          "FirstName": "John",
+          "LastName": "Doe"
+        },
+        {
+          "FirstName": "Jane",
+          "LastName": "Smith"
+        }
+      ],
+      "FirstTrainer": {
+        "FirstName": "Coach",
+        "LastName": "One"
+      }
+    }
+  ],
+  "Qualifications": []
+}
