@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результати танцювальних змагань</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .input-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin-top: 20px;
+            margin-bottom: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .judges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .judge-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .judge-letter {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .couples-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .couples-table th,
+        .couples-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .couples-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #667eea;
+            position: sticky;
+            top: 0;
+        }
+
+        .couples-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .place-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .place-1 { background: #ffd700; color: #000; }
+        .place-2 { background: #c0c0c0; color: #000; }
+        .place-3 { background: #cd7f32; color: #fff; }
+        .place-other { background: #e0e0e0; color: #333; }
+
+        .round-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .score-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .score-item.marked {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .dance-label {
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 5px;
+        }
+
+        .error {
+            background: #fee;
+            border: 2px solid #fcc;
+            padding: 15px;
+            border-radius: 10px;
+            color: #c33;
+            margin-top: 15px;
+        }
+
+        .winner-highlight {
+            background: #f0f8ff !important;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dance-scores {
+            margin-top: 15px;
+        }
+
+        .dance-row {
+            margin-bottom: 10px;
+        }
+
+        .judge-scores {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+
+        .judge-score {
+            padding: 5px 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .judge-score.x {
+            background: #4caf50;
+            color: white;
+        }
+
+        .judge-score.dash {
+            background: #f44336;
+            color: white;
+        }
+
+        .judge-score.number {
+            background: #2196f3;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏆 Результати танцювальних змагань</h1>
+            <p>Вставте JSON з результатами та перегляньте їх у зручному форматі</p>
+        </div>
+
+        <div class="input-section">
+            <h2>Введіть дані</h2>
+            <textarea id="jsonInput" placeholder="Вставте тут JSON з результатами змагань..."></textarea>
+            <button class="btn" onclick="parseJSON()">📊 Показати результати</button>
+            <div id="error" class="error" style="display: none;"></div>
+        </div>
+
+        <div id="results" class="results">
+            <!-- Results will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        function parseJSON() {
+            const input = document.getElementById('jsonInput').value;
+            const errorDiv = document.getElementById('error');
+            const resultsDiv = document.getElementById('results');
+
+            errorDiv.style.display = 'none';
+
+            try {
+                const data = JSON.parse(input);
+                displayResults(data);
+                resultsDiv.classList.add('show');
+            } catch (e) {
+                errorDiv.textContent = 'Помилка парсингу JSON: ' + e.message;
+                errorDiv.style.display = 'block';
+                resultsDiv.classList.remove('show');
+            }
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+
+            let html = '';
+
+            // Statistics
+            html += `
+                <div class="section">
+                    <h2>📈 Загальна статистика</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">${data.MembersCount || 0}</div>
+                            <div class="stat-label">Пар учасників</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${data.ClubsCount || 0}</div>
+                            <div class="stat-label">Клубів</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${data.CitiesCount || 0}</div>
+                            <div class="stat-label">Міст</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${data.Judges?.length || 0}</div>
+                            <div class="stat-label">Суддів</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Judges
+            if (data.Judges && data.Judges.length > 0) {
+                html += `
+                    <div class="section">
+                        <h2>👨‍⚖️ Судді</h2>
+                        <div class="judges-grid">
+                `;
+
+                data.Judges.forEach(judge => {
+                    html += `
+                        <div class="judge-card">
+                            <span class="judge-letter">${judge.JudgeLetter}</span>
+                            <strong>${judge.FirstName} ${judge.LastName}</strong>
+                            <div style="color: #666; margin-top: 5px; font-size: 0.9em;">${judge.City}</div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Final Results
+            if (data.Couples && data.Couples.length > 0) {
+                html += `
+                    <div class="section">
+                        <h2>🏅 Фінальні результати</h2>
+                        <table class="couples-table">
+                            <thead>
+                                <tr>
+                                    <th>Місце</th>
+                                    <th>Номер</th>
+                                    <th>Партнер</th>
+                                    <th>Партнерка</th>
+                                    <th>Клуб</th>
+                                    <th>Місто</th>
+                                    <th>Тренери</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                data.Couples.forEach(couple => {
+                    const placeClass =
+                        couple.Place === "1" ? "place-1" :
+                        couple.Place === "2" ? "place-2" :
+                        couple.Place === "3" ? "place-3" : "place-other";
+
+                    const leader = couple.Dancers[0];
+                    const follower = couple.Dancers[1];
+
+                    let trainers = '';
+                    if (couple.FirstTrainer) {
+                        trainers = `${couple.FirstTrainer.FirstName} ${couple.FirstTrainer.LastName}`;
+                        if (couple.SecondTrainer) {
+                            trainers += `, ${couple.SecondTrainer.FirstName} ${couple.SecondTrainer.LastName}`;
+                        }
+                    }
+
+                    html += `
+                        <tr>
+                            <td><span class="place-badge ${placeClass}">${couple.Place}</span></td>
+                            <td><strong>${couple.Number}</strong></td>
+                            <td>${leader.FirstName} ${leader.LastName}</td>
+                            <td>${follower.FirstName} ${follower.LastName}</td>
+                            <td>${couple.Club}</td>
+                            <td>${couple.City}</td>
+                            <td style="font-size: 0.9em;">${trainers}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            // Qualifications/Rounds
+            if (data.Qualifications && data.Qualifications.length > 0) {
+                html += `<div class="section"><h2>🎯 Деталі раундів</h2>`;
+
+                data.Qualifications.forEach((qual, index) => {
+                    html += `
+                        <div class="round-section">
+                            <h3>${qual.Title} ${qual.PassingScore > 0 ? `(Прохідний бал: ${qual.PassingScore})` : ''}</h3>
+                    `;
+
+                    // Winners
+                    if (qual.Winners && qual.Winners.length > 0) {
+                        html += `
+                            <h4 style="color: #4caf50; margin-top: 15px;">✅ Пройшли до наступного раунду</h4>
+                            <table class="couples-table">
+                                <thead>
+                                    <tr>
+                                        <th>Місце</th>
+                                        <th>Номер</th>
+                                        <th>Пара</th>
+                                        <th>Сума</th>
+                                        <th>Деталі по танцях</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+
+                        qual.Winners.forEach(winner => {
+                            const placeClass =
+                                winner.Place === "1" || winner.PlaceForSort === 1 ? "place-1" :
+                                winner.Place === "2" || winner.PlaceForSort === 2 ? "place-2" :
+                                winner.Place === "3" || winner.PlaceForSort === 3 ? "place-3" : "place-other";
+
+                            let danceDetails = '<div class="dance-scores">';
+                            if (winner.Scores) {
+                                for (let dance in winner.Scores) {
+                                    const danceScore = winner.Scores[dance];
+                                    if (danceScore.Scores) {
+                                        danceDetails += `
+                                            <div class="dance-row">
+                                                <div class="dance-label">${dance}:</div>
+                                                <div class="judge-scores">
+                                        `;
+                                        danceScore.Scores.forEach(judgeScore => {
+                                            let scoreClass = '';
+                                            let scoreValue = judgeScore.Scores;
+
+                                            if (scoreValue === 'X') {
+                                                scoreClass = 'x';
+                                            } else if (scoreValue === '-') {
+                                                scoreClass = 'dash';
+                                            } else if (!isNaN(scoreValue)) {
+                                                scoreClass = 'number';
+                                            }
+
+                                            danceDetails += `<span class="judge-score ${scoreClass}">${judgeScore.JudgeLetter}: ${scoreValue}</span>`;
+                                        });
+                                        danceDetails += `</div></div>`;
+                                    }
+                                }
+                            }
+                            danceDetails += '</div>';
+
+                            html += `
+                                <tr class="winner-highlight">
+                                    <td><span class="place-badge ${placeClass}">${winner.Place}</span></td>
+                                    <td><strong>${winner.Number}</strong></td>
+                                    <td>${winner.FullCoupleName}</td>
+                                    <td><strong>${winner.Sum}</strong></td>
+                                    <td>${danceDetails}</td>
+                                </tr>
+                            `;
+                        });
+
+                        html += `
+                                </tbody>
+                            </table>
+                        `;
+                    }
+
+                    // Who Lost
+                    if (qual.WhoLost && qual.WhoLost.length > 0) {
+                        html += `
+                            <h4 style="color: #f44336; margin-top: 20px;">❌ Не пройшли</h4>
+                            <table class="couples-table">
+                                <thead>
+                                    <tr>
+                                        <th>Місце</th>
+                                        <th>Номер</th>
+                                        <th>Пара</th>
+                                        <th>Сума</th>
+                                        <th>Деталі по танцях</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+
+                        qual.WhoLost.forEach(loser => {
+                            let danceDetails = '<div class="dance-scores">';
+                            if (loser.Scores) {
+                                for (let dance in loser.Scores) {
+                                    const danceScore = loser.Scores[dance];
+                                    if (danceScore.Scores) {
+                                        danceDetails += `
+                                            <div class="dance-row">
+                                                <div class="dance-label">${dance}:</div>
+                                                <div class="judge-scores">
+                                        `;
+                                        danceScore.Scores.forEach(judgeScore => {
+                                            let scoreClass = '';
+                                            let scoreValue = judgeScore.Scores;
+
+                                            if (scoreValue === 'X') {
+                                                scoreClass = 'x';
+                                            } else if (scoreValue === '-') {
+                                                scoreClass = 'dash';
+                                            } else if (!isNaN(scoreValue)) {
+                                                scoreClass = 'number';
+                                            }
+
+                                            danceDetails += `<span class="judge-score ${scoreClass}">${judgeScore.JudgeLetter}: ${scoreValue}</span>`;
+                                        });
+                                        danceDetails += `</div></div>`;
+                                    }
+                                }
+                            }
+                            danceDetails += '</div>';
+
+                            html += `
+                                <tr>
+                                    <td><span class="place-badge place-other">${loser.Place}</span></td>
+                                    <td><strong>${loser.Number}</strong></td>
+                                    <td>${loser.FullCoupleName}</td>
+                                    <td><strong>${loser.Sum}</strong></td>
+                                    <td>${danceDetails}</td>
+                                </tr>
+                            `;
+                        });
+
+                        html += `
+                                </tbody>
+                            </table>
+                        `;
+                    }
+
+                    html += `</div>`;
+                });
+
+                html += `</div>`;
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
